@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic
+PyJWT
+passlib[bcrypt]
+argon2-cffi
+psycopg[binary,pool]
+python-multipart==0.0.9
+aiofiles==23.2.1
+python-dotenv
+requests
+openai
+google-genai
+llama-api-client

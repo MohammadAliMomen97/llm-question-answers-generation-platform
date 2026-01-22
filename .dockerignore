@@ -1,0 +1,7 @@
+**/__pycache__/
+**/*.pyc
+backend/.venv/
+backend/.pytest_cache/
+.git/
+database/pgdata/
+examples/

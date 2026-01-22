@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-size: 17px; /* Base size increase from default 16px */
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Sidebar item styles */
+.sidebar-item {
+  @apply flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-600 transition-colors text-base;
+}
+
+.sidebar-item:hover {
+  background-color: rgba(0, 85, 81, 0.1);
+}
+
+.sidebar-item.active {
+  background-color: rgba(0, 85, 81, 0.15);
+  border-left: 3px solid #005551;
+  color: #005551;
+  font-weight: 600;
+}
+
+/* Card shadow */
+.card {
+  @apply bg-white rounded-xl p-6;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+/* Input focus styles */
+select:focus, 
+input:focus, 
+textarea:focus {
+  border-color: #005551;
+  box-shadow: 0 0 0 3px rgba(0, 85, 81, 0.1);
+  outline: none;
+}
+
+/* Provider card hover */
+.provider-card:hover {
+  border-color: #005551;
+}
+
+/* Toggle switch */
+.toggle-checkbox:checked {
+  background-color: #005551;
+}
+
+.toggle-checkbox:checked + .toggle-label {
+  background-color: #005551;
+}
+
+/* Loading spinner */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}

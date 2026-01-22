@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: thesis-postgres
+    environment:
+      PGDATA: "/pgdata"
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app_pwd}
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./database/pgdata:/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    
+
+  flyway:
+    image: flyway/flyway:10
+    container_name: thesis-flyway
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-appdb}
+      FLYWAY_USER: ${POSTGRES_USER:-app}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-app_pwd}
+    command: -connectRetries=60 -locations=filesystem:/flyway/sql migrate
+    volumes:
+      # Migration scripts live here
+      - ./database/db/migration:/flyway/sql:ro
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: thesis-backend
+    environment:
+      # DB (use service name 'postgres' as host inside the network)
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: appdb
+      DB_USER: app
+      DB_PASSWORD: app_pwd
+
+      # app secrets
+      SECRET_AUTH_KEY: ${SECRET_AUTH_KEY:-dev-auth-secret-change-me}
+      SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY:-dev-secret-change-me}
+
+      # file storage inside container; map a host folder below
+      FILES_MOUNT_PATH: /data/examples
+    volumes:
+      # optional: mount examples so generated files appear on host too
+      - ./examples:/data/examples
+    depends_on:
+      - postgres
+      - flyway
+    ports:
+      - "7010:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: thesis-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
